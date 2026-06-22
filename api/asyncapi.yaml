@@ -1,0 +1,125 @@
+asyncapi: 3.0.0
+info:
+  title: FactoryOS ENT.IEDP.UX BPMN Execution WebSocket API
+  version: 0.1.0
+  description: WebSocket contract for snapshot + delta BPMN execution updates.
+servers:
+  local:
+    host: localhost:8000
+    pathname: /ws/execution/{instance_id}
+    protocol: ws
+    description: Local mock FastAPI WebSocket endpoint
+channels:
+  execution:
+    address: /ws/execution/{instance_id}
+    parameters:
+      instance_id:
+        description: BPMN process instance ID
+    messages:
+      Snapshot:
+        $ref: '#/components/messages/Snapshot'
+      Delta:
+        $ref: '#/components/messages/Delta'
+      Error:
+        $ref: '#/components/messages/Error'
+operations:
+  receiveExecutionUpdates:
+    action: receive
+    channel:
+      $ref: '#/channels/execution'
+    messages:
+      - $ref: '#/channels/execution/messages/Snapshot'
+      - $ref: '#/channels/execution/messages/Delta'
+      - $ref: '#/channels/execution/messages/Error'
+components:
+  messages:
+    Snapshot:
+      name: snapshot
+      payload:
+        type: object
+        required: [type, instance_id, version, cursor, node_states, events]
+        properties:
+          type: { type: string, const: snapshot }
+          instance_id: { type: string }
+          version: { type: integer }
+          cursor: { type: string }
+          node_states:
+            type: array
+            items:
+              $ref: '#/components/schemas/NodeExecutionState'
+          events:
+            type: array
+            items:
+              $ref: '#/components/schemas/ExecutionEvent'
+    Delta:
+      name: delta
+      payload:
+        type: object
+        required: [type, instance_id, version, cursor, changes]
+        properties:
+          type: { type: string, const: delta }
+          instance_id: { type: string }
+          version: { type: integer }
+          cursor: { type: string }
+          changes:
+            type: array
+            items:
+              oneOf:
+                - $ref: '#/components/schemas/NodeStateChanged'
+                - $ref: '#/components/schemas/EventAppended'
+                - $ref: '#/components/schemas/CommandStatusChanged'
+    Error:
+      name: error
+      payload:
+        type: object
+        required: [type, title, detail]
+        properties:
+          type: { type: string, const: error }
+          title: { type: string }
+          detail: { type: string }
+          correlation_id: { type: string }
+  schemas:
+    NodeExecutionState:
+      type: object
+      required: [element_id, status]
+      properties:
+        element_id: { type: string }
+        label: { type: string }
+        status: { type: string, enum: [pending, active, completed, failed, incident, skipped] }
+        token_count: { type: integer }
+        incident_id: { type: string }
+        updated_at: { type: string, format: date-time }
+    ExecutionEvent:
+      type: object
+      required: [event_id, event_type, event_time, severity, message]
+      properties:
+        event_id: { type: string }
+        event_type: { type: string }
+        event_time: { type: string, format: date-time }
+        severity: { type: string, enum: [info, warning, critical] }
+        message: { type: string }
+        element_id: { type: string }
+        correlation_id: { type: string }
+    NodeStateChanged:
+      type: object
+      required: [change_type, state]
+      properties:
+        change_type: { type: string, const: node_state_changed }
+        state:
+          $ref: '#/components/schemas/NodeExecutionState'
+    EventAppended:
+      type: object
+      required: [change_type, event]
+      properties:
+        change_type: { type: string, const: event_appended }
+        event:
+          $ref: '#/components/schemas/ExecutionEvent'
+    CommandStatusChanged:
+      type: object
+      required: [change_type, command_id, status, message]
+      properties:
+        change_type: { type: string, const: command_status_changed }
+        command_id: { type: string }
+        status: { type: string, enum: [accepted, rejected, completed, duplicate] }
+        message: { type: string }
+        audit_ref: { type: string }

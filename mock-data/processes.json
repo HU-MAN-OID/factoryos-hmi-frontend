@@ -1,0 +1,24 @@
+{
+  "definitions": [
+    {
+      "definition_id": "pd-wall-panel-prep-v1",
+      "name": "Prefab Wall Panel — Production Preparation",
+      "version": "1.0.0"
+    }
+  ],
+  "instances": [
+    {
+      "instance_id": "pi-wall-panel-001",
+      "definition_id": "pd-wall-panel-prep-v1",
+      "name": "Wall Panel Order FP-2026-0001",
+      "status": "running",
+      "version": 7,
+      "updated_at": "2026-06-22T12:00:05Z",
+      "business_key": "FP-2026-0001",
+      "started_at": "2026-06-22T11:55:00Z",
+      "current_activities": [
+        "Activity_QualityGatePrep"
+      ]
+    }
+  ]
+}

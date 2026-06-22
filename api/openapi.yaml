@@ -1,0 +1,455 @@
+openapi: 3.1.0
+info:
+  title: FactoryOS ENT.IEDP.UX BPMN Execution Monitor API
+  version: 0.1.0
+  description: Candidate-facing scaffold API for the Senior Full Stack Engineer take-home assignment.
+servers:
+  - url: http://localhost:8000
+    description: Local FastAPI mock server
+security:
+  - MockRole: []
+tags:
+  - name: health
+  - name: session
+  - name: services
+  - name: processes
+  - name: commands
+  - name: audit
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      responses:
+        '200':
+          description: Service health
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/session:
+    get:
+      tags: [session]
+      operationId: getSession
+      parameters:
+        - $ref: '#/components/parameters/MockRoleHeader'
+      responses:
+        '200':
+          description: Mock session context
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionContext'
+  /api/services:
+    get:
+      tags: [services]
+      operationId: listServices
+      parameters:
+        - $ref: '#/components/parameters/MockRoleHeader'
+      responses:
+        '200':
+          description: Platform service list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PlatformService'
+  /api/services/{service_id}:
+    get:
+      tags: [services]
+      operationId: getService
+      parameters:
+        - $ref: '#/components/parameters/MockRoleHeader'
+        - name: service_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Platform service detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformServiceDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/services/{service_id}/events:
+    get:
+      tags: [services]
+      operationId: listServiceEvents
+      parameters:
+        - $ref: '#/components/parameters/MockRoleHeader'
+        - name: service_id
+          in: path
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: Recent service events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ExecutionEvent'
+  /api/process-definitions:
+    get:
+      tags: [processes]
+      operationId: listProcessDefinitions
+      responses:
+        '200':
+          description: BPMN process definitions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProcessDefinition'
+  /api/process-instances:
+    get:
+      tags: [processes]
+      operationId: listProcessInstances
+      responses:
+        '200':
+          description: BPMN process instances
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ProcessInstanceSummary'
+  /api/process-instances/{instance_id}:
+    get:
+      tags: [processes]
+      operationId: getProcessInstance
+      parameters:
+        - name: instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Process instance detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessInstanceDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/process-instances/{instance_id}/diagram:
+    get:
+      tags: [processes]
+      operationId: getProcessDiagram
+      parameters:
+        - name: instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: BPMN XML diagram and metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BpmnDiagramResponse'
+  /api/process-instances/{instance_id}/snapshot:
+    get:
+      tags: [processes]
+      operationId: getProcessSnapshot
+      parameters:
+        - name: instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Current execution snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExecutionSnapshot'
+  /api/process-instances/{instance_id}/commands:
+    post:
+      tags: [commands]
+      operationId: submitCommandIntent
+      parameters:
+        - $ref: '#/components/parameters/MockRoleHeader'
+        - $ref: '#/components/parameters/CorrelationIdHeader'
+        - $ref: '#/components/parameters/IdempotencyKeyHeader'
+        - name: instance_id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommandIntentRequest'
+      responses:
+        '202':
+          description: Command intent accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommandIntentResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Idempotency conflict
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+  /api/audit-events:
+    get:
+      tags: [audit]
+      operationId: listAuditEvents
+      parameters:
+        - name: correlation_id
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: Audit events
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+components:
+  securitySchemes:
+    MockRole:
+      type: apiKey
+      in: header
+      name: X-Mock-Role
+      description: Test-only role header. Production would use BFF session/OIDC context.
+  parameters:
+    MockRoleHeader:
+      name: X-Mock-Role
+      in: header
+      required: false
+      schema:
+        type: string
+        enum: [viewer, operator, supervisor, platform_admin]
+        default: viewer
+    CorrelationIdHeader:
+      name: X-Correlation-Id
+      in: header
+      required: false
+      schema: { type: string }
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 8 }
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Forbidden:
+      description: Forbidden
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status, service, time]
+      properties:
+        status: { type: string, enum: [ok, degraded] }
+        service: { type: string }
+        time: { type: string, format: date-time }
+    SessionContext:
+      type: object
+      required: [actor_id, role, tenant_id, site_id, permissions]
+      properties:
+        actor_id: { type: string }
+        role: { type: string, enum: [viewer, operator, supervisor, platform_admin] }
+        tenant_id: { type: string }
+        site_id: { type: string }
+        permissions:
+          type: array
+          items: { type: string }
+    PlatformService:
+      type: object
+      required: [service_id, name, status, severity, freshness_time]
+      properties:
+        service_id: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [healthy, degraded, critical, unknown] }
+        severity: { type: string, enum: [info, warning, critical] }
+        freshness_time: { type: string, format: date-time }
+        description: { type: string }
+    PlatformServiceDetail:
+      allOf:
+        - $ref: '#/components/schemas/PlatformService'
+        - type: object
+          properties:
+            slo:
+              type: object
+              properties:
+                availability_target: { type: string }
+                latency_p95_ms: { type: integer }
+            dependencies:
+              type: array
+              items: { type: string }
+    ProcessDefinition:
+      type: object
+      required: [definition_id, name, version]
+      properties:
+        definition_id: { type: string }
+        name: { type: string }
+        version: { type: string }
+    ProcessInstanceSummary:
+      type: object
+      required: [instance_id, definition_id, name, status, version, updated_at]
+      properties:
+        instance_id: { type: string }
+        definition_id: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [running, completed, failed, suspended] }
+        version: { type: integer }
+        updated_at: { type: string, format: date-time }
+    ProcessInstanceDetail:
+      allOf:
+        - $ref: '#/components/schemas/ProcessInstanceSummary'
+        - type: object
+          properties:
+            business_key: { type: string }
+            started_at: { type: string, format: date-time }
+            current_activities:
+              type: array
+              items: { type: string }
+    BpmnDiagramResponse:
+      type: object
+      required: [instance_id, definition_id, bpmn_xml]
+      properties:
+        instance_id: { type: string }
+        definition_id: { type: string }
+        bpmn_xml: { type: string }
+    ExecutionSnapshot:
+      type: object
+      required: [type, instance_id, version, cursor, node_states, events]
+      properties:
+        type: { type: string, const: snapshot }
+        instance_id: { type: string }
+        version: { type: integer }
+        cursor: { type: string }
+        node_states:
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeExecutionState'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExecutionEvent'
+    NodeExecutionState:
+      type: object
+      required: [element_id, status]
+      properties:
+        element_id: { type: string }
+        label: { type: string }
+        status: { type: string, enum: [pending, active, completed, failed, incident, skipped] }
+        token_count: { type: integer, minimum: 0 }
+        incident_id: { type: string, nullable: true }
+        updated_at: { type: string, format: date-time }
+    ExecutionEvent:
+      type: object
+      required: [event_id, event_type, event_time, severity, message]
+      properties:
+        event_id: { type: string }
+        event_type:
+          type: string
+          enum: [process_started, activity_started, activity_completed, gateway_evaluated, incident_raised, command_requested, command_accepted, command_rejected, command_completed, service_status_changed]
+        event_time: { type: string, format: date-time }
+        severity: { type: string, enum: [info, warning, critical] }
+        message: { type: string }
+        element_id: { type: string, nullable: true }
+        correlation_id: { type: string, nullable: true }
+    CommandIntentRequest:
+      type: object
+      required: [command_type, target, reason, client_observed_version]
+      properties:
+        command_type:
+          type: string
+          enum: [REQUEST_DIAGNOSTICS, ACKNOWLEDGE_INCIDENT, RETRY_ACTIVITY]
+        target:
+          type: object
+          required: [process_instance_id]
+          properties:
+            process_instance_id: { type: string }
+            activity_id: { type: string, nullable: true }
+            incident_id: { type: string, nullable: true }
+        reason: { type: string, minLength: 4, maxLength: 500 }
+        client_observed_version: { type: integer, minimum: 0 }
+    CommandIntentResponse:
+      type: object
+      required: [command_id, status, correlation_id, audit_ref, message]
+      properties:
+        command_id: { type: string }
+        status: { type: string, enum: [accepted, rejected, duplicate] }
+        correlation_id: { type: string }
+        audit_ref: { type: string }
+        message: { type: string }
+    AuditEvent:
+      type: object
+      required: [audit_ref, action, actor_id, role, decision, event_time, correlation_id]
+      properties:
+        audit_ref: { type: string }
+        action: { type: string }
+        actor_id: { type: string }
+        role: { type: string }
+        decision: { type: string, enum: [allow, deny] }
+        reason: { type: string }
+        event_time: { type: string, format: date-time }
+        correlation_id: { type: string }
+        idempotency_key: { type: string, nullable: true }
+    ProblemDetails:
+      type: object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        correlation_id: { type: string, nullable: true }

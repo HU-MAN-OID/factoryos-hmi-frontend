@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "service_id": "ENT.IEDP.XAC.BPMN-ENGINE",
+      "name": "BPMN Execution Engine",
+      "status": "degraded",
+      "severity": "warning",
+      "freshness_time": "2026-06-22T12:00:00Z",
+      "description": "Executes governed BPMN workflows and emits normalized execution events."
+    },
+    {
+      "service_id": "ENT.IEDP.IC.EVENT-FABRIC",
+      "name": "Integration/Event Fabric",
+      "status": "healthy",
+      "severity": "info",
+      "freshness_time": "2026-06-22T12:00:02Z",
+      "description": "Routes canonical events and realtime execution deltas."
+    },
+    {
+      "service_id": "ENT.IEDP.OBS",
+      "name": "Observability Platform",
+      "status": "healthy",
+      "severity": "info",
+      "freshness_time": "2026-06-22T12:00:01Z",
+      "description": "Metrics, logs, traces and SLO evidence."
+    },
+    {
+      "service_id": "ENT.IEDP.SEC",
+      "name": "Security / Identity / Trust",
+      "status": "healthy",
+      "severity": "info",
+      "freshness_time": "2026-06-22T11:59:58Z",
+      "description": "Mocked in this assignment; production owns IAM, PKI, secrets and policy substrate."
+    }
+  ]
+}

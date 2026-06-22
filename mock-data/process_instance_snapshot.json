@@ -1,0 +1,87 @@
+{
+  "type": "snapshot",
+  "instance_id": "pi-wall-panel-001",
+  "version": 7,
+  "cursor": "cur-0007",
+  "node_states": [
+    {
+      "element_id": "StartEvent_OrderReceived",
+      "label": "Order received",
+      "status": "completed",
+      "token_count": 0,
+      "updated_at": "2026-06-22T11:55:02Z"
+    },
+    {
+      "element_id": "Activity_ValidateOrder",
+      "label": "Validate order",
+      "status": "completed",
+      "token_count": 0,
+      "updated_at": "2026-06-22T11:56:10Z"
+    },
+    {
+      "element_id": "Activity_CheckMaterials",
+      "label": "Check material availability",
+      "status": "completed",
+      "token_count": 0,
+      "updated_at": "2026-06-22T11:58:20Z"
+    },
+    {
+      "element_id": "Gateway_MaterialsAvailable",
+      "label": "Materials available?",
+      "status": "completed",
+      "token_count": 0,
+      "updated_at": "2026-06-22T11:58:25Z"
+    },
+    {
+      "element_id": "Activity_QualityGatePrep",
+      "label": "Prepare quality gate",
+      "status": "incident",
+      "token_count": 1,
+      "incident_id": "inc-001",
+      "updated_at": "2026-06-22T12:00:05Z"
+    },
+    {
+      "element_id": "Activity_DispatchPreparation",
+      "label": "Prepare dispatch",
+      "status": "pending",
+      "token_count": 0,
+      "updated_at": "2026-06-22T12:00:05Z"
+    },
+    {
+      "element_id": "EndEvent_ReadyForDispatch",
+      "label": "Ready for dispatch",
+      "status": "pending",
+      "token_count": 0,
+      "updated_at": "2026-06-22T12:00:05Z"
+    }
+  ],
+  "events": [
+    {
+      "event_id": "evt-001",
+      "event_type": "process_started",
+      "event_time": "2026-06-22T11:55:00Z",
+      "severity": "info",
+      "message": "Process instance started.",
+      "element_id": "StartEvent_OrderReceived",
+      "correlation_id": "corr-start"
+    },
+    {
+      "event_id": "evt-002",
+      "event_type": "activity_completed",
+      "event_time": "2026-06-22T11:56:10Z",
+      "severity": "info",
+      "message": "Order validation completed.",
+      "element_id": "Activity_ValidateOrder",
+      "correlation_id": "corr-val"
+    },
+    {
+      "event_id": "evt-003",
+      "event_type": "incident_raised",
+      "event_time": "2026-06-22T12:00:05Z",
+      "severity": "warning",
+      "message": "Quality gate preparation is waiting for missing calibration evidence.",
+      "element_id": "Activity_QualityGatePrep",
+      "correlation_id": "corr-inc-001"
+    }
+  ]
+}

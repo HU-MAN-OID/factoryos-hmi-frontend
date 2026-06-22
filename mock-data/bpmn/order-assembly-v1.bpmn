@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://factoryos.example/bpmn">
+  <bpmn:process id="Process_WallPanelPrep" name="Prefab Wall Panel — Production Preparation" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_OrderReceived" name="Order received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_ValidateOrder" name="Validate order">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_CheckMaterials" name="Check material availability">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_MaterialsAvailable" name="Materials available?">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_QualityGatePrep" name="Prepare quality gate">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_DispatchPreparation" name="Prepare dispatch">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_ReadyForDispatch" name="Ready for dispatch">
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_OrderReceived" targetRef="Activity_ValidateOrder" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Activity_ValidateOrder" targetRef="Activity_CheckMaterials" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Activity_CheckMaterials" targetRef="Gateway_MaterialsAvailable" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Gateway_MaterialsAvailable" targetRef="Activity_QualityGatePrep" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Activity_QualityGatePrep" targetRef="Activity_DispatchPreparation" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Activity_DispatchPreparation" targetRef="EndEvent_ReadyForDispatch" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_WallPanelPrep">
+      <bpmndi:BPMNShape id="Shape_Start" bpmnElement="StartEvent_OrderReceived"><dc:Bounds x="160" y="120" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Validate" bpmnElement="Activity_ValidateOrder"><dc:Bounds x="240" y="98" width="120" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Materials" bpmnElement="Activity_CheckMaterials"><dc:Bounds x="410" y="98" width="150" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway" bpmnElement="Gateway_MaterialsAvailable" isMarkerVisible="true"><dc:Bounds x="610" y="113" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Quality" bpmnElement="Activity_QualityGatePrep"><dc:Bounds x="710" y="98" width="150" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Dispatch" bpmnElement="Activity_DispatchPreparation"><dc:Bounds x="910" y="98" width="140" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End" bpmnElement="EndEvent_ReadyForDispatch"><dc:Bounds x="1100" y="120" width="36" height="36" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1"><di:waypoint x="196" y="138" /><di:waypoint x="240" y="138" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2"><di:waypoint x="360" y="138" /><di:waypoint x="410" y="138" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3"><di:waypoint x="560" y="138" /><di:waypoint x="610" y="138" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4"><di:waypoint x="660" y="138" /><di:waypoint x="710" y="138" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5"><di:waypoint x="860" y="138" /><di:waypoint x="910" y="138" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_6" bpmnElement="Flow_6"><di:waypoint x="1050" y="138" /><di:waypoint x="1100" y="138" /></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
